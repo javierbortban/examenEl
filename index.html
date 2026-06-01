@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador Test Eléctrica</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Práctica interactiva</p>
+          <h1>Simulador de examen tipo test de Eléctrica</h1>
+          <p class="hero-text">
+            Basado en el parcial de junio/julio 2020. Puedes practicar en modo
+            simulacro con tiempo o en modo estudio con corrección inmediata.
+          </p>
+        </div>
+        <div class="hero-card">
+          <p class="hero-kicker">Este simulador incluye</p>
+          <ul>
+            <li>24 preguntas cargadas desde tu PDF</li>
+            <li>Temporizador opcional</li>
+            <li>Marcado de dudas y resumen final</li>
+            <li>Corrección con plantilla propuesta</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel setup-panel" id="setup-panel">
+          <div class="panel-heading">
+            <h2>Configura tu sesión</h2>
+            <p>
+              Elige cómo quieres practicar antes de empezar. No hace falta
+              instalar nada: esta app funciona en local.
+            </p>
+          </div>
+
+          <form id="setup-form" class="setup-form">
+            <label class="field">
+              <span>Modo</span>
+              <select id="mode">
+                <option value="exam">Simulacro de examen</option>
+                <option value="study">Modo estudio</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Tiempo</span>
+              <select id="time-limit">
+                <option value="0">Sin límite</option>
+                <option value="15">15 minutos</option>
+                <option value="20">20 minutos</option>
+                <option value="30" selected>30 minutos</option>
+                <option value="45">45 minutos</option>
+              </select>
+            </label>
+
+            <label class="check-field">
+              <input type="checkbox" id="shuffle" />
+              <span>Mezclar el orden de las preguntas</span>
+            </label>
+
+            <button type="submit" class="primary-button">
+              Empezar simulador
+            </button>
+          </form>
+
+          <div class="notice">
+            <strong>Nota:</strong> algunas frases del PDF original estaban algo
+            deterioradas al extraer el texto. Se han normalizado para que el
+            test se pueda leer bien, manteniendo el sentido de las preguntas.
+          </div>
+        </section>
+
+        <section class="panel exam-panel hidden" id="exam-panel">
+          <div class="exam-topbar">
+            <div>
+              <p class="status-label">Estado</p>
+              <h2 id="session-title">Simulacro en curso</h2>
+            </div>
+            <div class="topbar-metrics">
+              <div class="metric">
+                <span>Respondidas</span>
+                <strong id="answered-count">0 / 24</strong>
+              </div>
+              <div class="metric">
+                <span>Dudosas</span>
+                <strong id="flagged-count">0</strong>
+              </div>
+              <div class="metric timer" id="timer-card">
+                <span>Tiempo</span>
+                <strong id="timer-display">Sin límite</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="exam-content">
+            <aside class="question-map">
+              <div class="question-map-header">
+                <h3>Mapa</h3>
+                <button id="toggle-flag" class="ghost-button" type="button">
+                  Marcar duda
+                </button>
+              </div>
+              <div id="question-grid" class="question-grid"></div>
+            </aside>
+
+            <section class="question-card">
+              <p class="question-index" id="question-index"></p>
+              <h3 id="question-text"></h3>
+              <div id="question-note" class="question-note hidden"></div>
+              <form id="answers-form" class="answers-form"></form>
+              <div id="study-feedback" class="study-feedback hidden"></div>
+
+              <div class="question-actions">
+                <button id="prev-btn" class="ghost-button" type="button">
+                  Anterior
+                </button>
+                <button id="next-btn" class="primary-button" type="button">
+                  Siguiente
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <div class="exam-footer">
+            <button id="finish-btn" class="finish-button" type="button">
+              Entregar test
+            </button>
+          </div>
+        </section>
+
+        <section class="panel results-panel hidden" id="results-panel">
+          <div class="panel-heading">
+            <h2>Resultado</h2>
+            <p id="result-summary"></p>
+          </div>
+
+          <div class="score-card">
+            <div>
+              <p class="status-label">Puntuación</p>
+              <h3 id="score-value">0 / 24</h3>
+            </div>
+            <div class="score-badge" id="score-badge">En revisión</div>
+          </div>
+
+          <div class="results-meta">
+            <div class="result-chip">
+              <span>Aciertos</span>
+              <strong id="correct-count">0</strong>
+            </div>
+            <div class="result-chip">
+              <span>Fallos</span>
+              <strong id="wrong-count">0</strong>
+            </div>
+            <div class="result-chip">
+              <span>En blanco</span>
+              <strong id="blank-count">0</strong>
+            </div>
+          </div>
+
+          <div class="notice subtle">
+            La corrección usa una plantilla propuesta. Algunas preguntas pueden
+            admitir matices según cómo se haya explicado la materia en clase.
+          </div>
+
+          <div id="review-list" class="review-list"></div>
+
+          <div class="results-actions">
+            <button id="retry-btn" class="primary-button" type="button">
+              Repetir examen
+            </button>
+            <button id="home-btn" class="ghost-button" type="button">
+              Volver a inicio
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
